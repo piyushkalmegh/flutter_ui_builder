@@ -6,3 +6,4 @@ export 'src/utils/ui_debouncer.dart';
 export 'src/widgets/ui_dropdown.dart';
 export 'src/widgets/ui_text.dart';
 export 'src/widgets/ui_text_field.dart';
+export 'src/widgets/ui_multi_dropdown.dart';
