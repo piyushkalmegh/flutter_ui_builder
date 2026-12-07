@@ -15,7 +15,8 @@ class UITextHighlight {
 
 /// Semantic text component reading typography and accent tokens from [UIScope].
 class UIText extends StatefulWidget {
-  const UIText(this.data, {
+  const UIText(
+    this.data, {
     super.key,
     this.variant = UITextVariant.body,
     this.style,
@@ -143,7 +144,7 @@ class _UITextState extends State<UIText> {
     required TextOverflow? overflow,
   }) {
     final hasTapHighlights = widget.highlights.values.any(
-          (h) => h.onTap != null,
+      (h) => h.onTap != null,
     );
 
     if (widget.highlights.isNotEmpty && !hasTapHighlights) {
@@ -172,7 +173,7 @@ class _UITextState extends State<UIText> {
     final effectiveStyle = _resolveVariantStyle(context, uiTheme);
     final defaultOverflow =
         widget.overflow ??
-            (widget.maxLines != null ? TextOverflow.ellipsis : null);
+        (widget.maxLines != null ? TextOverflow.ellipsis : null);
 
     if (!widget.expandable || widget.maxLines == null) {
       return _renderTextBlock(
@@ -192,9 +193,8 @@ class _UITextState extends State<UIText> {
           maxLines: widget.maxLines,
           textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
           textScaler:
-          MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
-        )
-          ..layout(maxWidth: maxWidth);
+              MediaQuery.maybeTextScalerOf(context) ?? TextScaler.noScaling,
+        )..layout(maxWidth: maxWidth);
 
         final didExceed = painter.didExceedMaxLines;
         if (!didExceed && !_expanded) {
@@ -230,10 +230,7 @@ class _UITextState extends State<UIText> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setState(() => _expanded = !_expanded),
-                child: Text(
-                  toggleLabel,
-                  style: resolvedToggleStyle,
-                ),
+                child: Text(toggleLabel, style: resolvedToggleStyle),
               ),
             ),
           ],

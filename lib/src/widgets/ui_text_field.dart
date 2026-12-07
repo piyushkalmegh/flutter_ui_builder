@@ -1,27 +1,15 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+
 import '../theme/ui_kit_theme.dart';
 import '../theme/ui_scope.dart';
+import '../utils/ui_debouncer.dart';
 
 /// Visual border and surface styles for [UITextField].
-enum UITextFieldVariant {
-  outlined,
-  filled,
-  underlined,
-  minimal,
-  flowing,
-}
+enum UITextFieldVariant { outlined, filled, underlined, minimal, flowing }
 
 /// Active interaction state passed into slot builders and style resolvers.
-enum UITextFieldState {
-  idle,
-  focused,
-  error,
-  disabled,
-  readOnly,
-}
+enum UITextFieldState { idle, focused, error, disabled, readOnly }
 
 /// Reusable field style configuration with factory presets.
 @immutable
@@ -142,8 +130,8 @@ class UITextFieldPreset {
     this.textStyle,
     this.hintStyle,
     this.errorStyle,
-  })  : variant = UITextFieldVariant.flowing,
-        flowingLabel = flowingLabel ?? true;
+  }) : variant = UITextFieldVariant.flowing,
+       flowingLabel = flowingLabel ?? true;
 
   final UITextFieldVariant variant;
   final Color? fillColor;
@@ -205,30 +193,28 @@ class UITextFieldPreset {
 }
 
 typedef UITextFieldSlotBuilder = Widget Function(
-    BuildContext context,
-    UITextFieldState state,
-    bool isObscured,
-    VoidCallback toggleObscure,
-    VoidCallback clearText,
-    );
+  BuildContext context,
+  UITextFieldState state,
+  bool isObscured,
+  VoidCallback toggleObscure,
+  VoidCallback clearText,
+);
 
 typedef UITextFieldErrorBuilder = Widget Function(
-    BuildContext context,
-    String errorText,
-    UITextFieldState state,
-    );
+  BuildContext context,
+  String errorText,
+  UITextFieldState state,
+);
 
 typedef UITextFieldContainerBuilder = Widget Function(
-    BuildContext context,
-    UITextFieldState state,
-    Widget inputRow,
-    );
+  BuildContext context,
+  UITextFieldState state,
+  Widget inputRow,
+);
 
 class _PasswordEyeIcon extends StatelessWidget {
-  const _PasswordEyeIcon({
-    required this.obscured,
-    required this.color,
-  }) : size = 18.0;
+  const _PasswordEyeIcon({required this.obscured, required this.color})
+    : size = 18.0;
 
   final bool obscured;
   final Color color;
@@ -240,20 +226,14 @@ class _PasswordEyeIcon extends StatelessWidget {
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _EyePainter(
-          obscured: obscured,
-          color: color,
-        ),
+        painter: _EyePainter(obscured: obscured, color: color),
       ),
     );
   }
 }
 
 class _EyePainter extends CustomPainter {
-  const _EyePainter({
-    required this.obscured,
-    required this.color,
-  });
+  const _EyePainter({required this.obscured, required this.color});
 
   final bool obscured;
   final Color color;
@@ -343,9 +323,9 @@ class UITextField extends StatefulWidget {
     this.obscureIcon,
     this.visibleIcon,
   }) : assert(
-  maxLines == 1 || !obscureText,
-  'Obscured fields must have maxLines == 1.',
-  );
+         maxLines == 1 || !obscureText,
+         'Obscured fields must have maxLines == 1.',
+       );
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -392,9 +372,12 @@ class UITextField extends StatefulWidget {
 class _UITextFieldState extends State<UITextField> {
   TextEditingController? _internalController;
   FocusNode? _internalFocusNode;
-  Timer? _debounceTimer;
   late bool _isObscured;
   String? _validationError;
+
+  late final UIDebouncer _debouncer = UIDebouncer(
+    duration: widget.debounceDuration,
+  );
 
   TextEditingController get _effectiveController =>
       widget.controller ?? (_internalController ??= TextEditingController());
@@ -416,9 +399,14 @@ class _UITextFieldState extends State<UITextField> {
   @override
   void didUpdateWidget(covariant UITextField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.debounceDuration != widget.debounceDuration) {
+      _debouncer.cancel();
+    }
+
     if (oldWidget.obscureText != widget.obscureText) {
       _isObscured = widget.obscureText;
     }
+
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller?.removeListener(_handleControllerChange);
       if (oldWidget.controller == null) {
@@ -426,6 +414,7 @@ class _UITextFieldState extends State<UITextField> {
       }
       _effectiveController.addListener(_handleControllerChange);
     }
+
     if (oldWidget.focusNode != widget.focusNode) {
       oldWidget.focusNode?.removeListener(_handleFocusChange);
       if (oldWidget.focusNode == null) {
@@ -437,7 +426,7 @@ class _UITextFieldState extends State<UITextField> {
 
   @override
   void dispose() {
-    _debounceTimer?.cancel();
+    _debouncer.dispose();
     _effectiveFocusNode.removeListener(_handleFocusChange);
     _effectiveController.removeListener(_handleControllerChange);
     _internalController?.dispose();
@@ -471,12 +460,11 @@ class _UITextFieldState extends State<UITextField> {
     widget.onChanged?.call(value);
 
     if (widget.onDebouncedChanged != null) {
-      _debounceTimer?.cancel();
-      _debounceTimer = Timer(widget.debounceDuration, () {
+      _debouncer.run(() {
         if (mounted) {
           widget.onDebouncedChanged?.call(value);
         }
-      });
+      }, overrideDuration: widget.debounceDuration);
     }
     setState(() {});
   }
@@ -556,8 +544,9 @@ class _UITextFieldState extends State<UITextField> {
         return BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(radiusValue),
-          border:
-          width > 0 ? Border.all(color: borderColor, width: width) : null,
+          border: width > 0
+              ? Border.all(color: borderColor, width: width)
+              : null,
         );
       case UITextFieldVariant.filled:
         return BoxDecoration(
@@ -565,11 +554,11 @@ class _UITextFieldState extends State<UITextField> {
           borderRadius: BorderRadius.circular(radiusValue),
           border: width > 0
               ? Border.all(
-            color: state == UITextFieldState.focused
-                ? borderColor
-                : borderColor.withValues(alpha: 0.45),
-            width: width,
-          )
+                  color: state == UITextFieldState.focused
+                      ? borderColor
+                      : borderColor.withValues(alpha: 0.45),
+                  width: width,
+                )
               : null,
         );
       case UITextFieldVariant.underlined:
@@ -577,8 +566,8 @@ class _UITextFieldState extends State<UITextField> {
           color: bgColor,
           border: width > 0
               ? Border(
-            bottom: BorderSide(color: borderColor, width: width),
-          )
+                  bottom: BorderSide(color: borderColor, width: width),
+                )
               : null,
         );
       case UITextFieldVariant.minimal:
@@ -586,8 +575,9 @@ class _UITextFieldState extends State<UITextField> {
         return BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(radiusValue),
-          border:
-          width > 0 ? Border.all(color: borderColor, width: width) : null,
+          border: width > 0
+              ? Border.all(color: borderColor, width: width)
+              : null,
         );
     }
   }
@@ -606,10 +596,10 @@ class _UITextFieldState extends State<UITextField> {
   }
 
   Widget _buildTrailingControls(
-      BuildContext context,
-      UIKitTheme uiTheme,
-      UITextFieldState state,
-      ) {
+    BuildContext context,
+    UIKitTheme uiTheme,
+    UITextFieldState state,
+  ) {
     final children = <Widget>[];
     final iconColor = state == UITextFieldState.disabled
         ? _disabledBaseColor(uiTheme)
@@ -629,7 +619,8 @@ class _UITextFieldState extends State<UITextField> {
           onTap: _clearText,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: widget.clearIcon ??
+            child:
+                widget.clearIcon ??
                 IconTheme.merge(
                   data: IconThemeData(color: iconColor, size: 18),
                   child: const Text('×', style: TextStyle(fontSize: 18)),
@@ -642,31 +633,33 @@ class _UITextFieldState extends State<UITextField> {
     if (widget.enableObscureToggle) {
       final Widget toggleChild;
       if (_isObscured) {
-        toggleChild = widget.obscureIcon ??
+        toggleChild =
+            widget.obscureIcon ??
             (widget.useEyeIcon
                 ? _PasswordEyeIcon(obscured: true, color: iconColor)
                 : Text(
-              'Show',
-              style: TextStyle(
-                fontFamily: uiTheme.fontFamily,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: iconColor,
-              ),
-            ));
+                    'Show',
+                    style: TextStyle(
+                      fontFamily: uiTheme.fontFamily,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: iconColor,
+                    ),
+                  ));
       } else {
-        toggleChild = widget.visibleIcon ??
+        toggleChild =
+            widget.visibleIcon ??
             (widget.useEyeIcon
                 ? _PasswordEyeIcon(obscured: false, color: iconColor)
                 : Text(
-              'Hide',
-              style: TextStyle(
-                fontFamily: uiTheme.fontFamily,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: iconColor,
-              ),
-            ));
+                    'Hide',
+                    style: TextStyle(
+                      fontFamily: uiTheme.fontFamily,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: iconColor,
+                    ),
+                  ));
       }
 
       children.add(
@@ -695,10 +688,7 @@ class _UITextFieldState extends State<UITextField> {
 
     if (children.isEmpty) return const SizedBox.shrink();
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: children,
-    );
+    return Row(mainAxisSize: MainAxisSize.min, children: children);
   }
 
   @override
@@ -712,7 +702,8 @@ class _UITextFieldState extends State<UITextField> {
     final hasExplicitLabel = widget.label != null;
     final candidateFlowingText = widget.label ?? widget.hint;
 
-    final useFlowingLabel = candidateFlowingText != null &&
+    final useFlowingLabel =
+        candidateFlowingText != null &&
         candidateFlowingText.isNotEmpty &&
         (widget.preset.flowingLabel ??
             (widget.preset.variant == UITextFieldVariant.flowing ||
@@ -728,17 +719,15 @@ class _UITextFieldState extends State<UITextField> {
     final baseTextStyle = uiTheme
         .resolveInputTextStyle(context)
         .copyWith(
-      color: state == UITextFieldState.disabled
-          ? _disabledBaseColor(uiTheme)
-          : null,
-    )
+          color: state == UITextFieldState.disabled
+              ? _disabledBaseColor(uiTheme)
+              : null,
+        )
         .merge(widget.preset.textStyle);
 
     final baseHintStyle = uiTheme
         .resolveHintStyle(context)
-        .copyWith(
-      fontSize: baseTextStyle.fontSize,
-    )
+        .copyWith(fontSize: baseTextStyle.fontSize)
         .merge(widget.preset.hintStyle);
 
     final labelColor = _resolveLabelColor(uiTheme, state);
@@ -747,7 +736,8 @@ class _UITextFieldState extends State<UITextField> {
         .copyWith(color: labelColor)
         .merge(widget.preset.labelStyle);
 
-    final effectiveTextInputType = widget.keyboardType ??
+    final effectiveTextInputType =
+        widget.keyboardType ??
         (widget.maxLines != 1 ? TextInputType.multiline : TextInputType.text);
 
     final effectiveFormatters = <TextInputFormatter>[
@@ -801,16 +791,18 @@ class _UITextFieldState extends State<UITextField> {
     if (useFlowingLabel) {
       final flowingText = candidateFlowingText;
       final isFloated = isFocused || hasText;
-      final floatedFontSize = (resolvedLabelStyle.fontSize ?? 12.0) *
+      final floatedFontSize =
+          (resolvedLabelStyle.fontSize ?? 12.0) *
           uiTheme.config.flowingLabelScale;
       final idleFontSize =
           baseHintStyle.fontSize ?? resolvedLabelStyle.fontSize ?? 14.0;
       final hasBorderLine =
           widget.preset.variant == UITextFieldVariant.outlined ||
-              widget.preset.variant == UITextFieldVariant.filled ||
-              widget.preset.borderWidth > 0;
+          widget.preset.variant == UITextFieldVariant.filled ||
+          widget.preset.borderWidth > 0;
 
-      final showSecondaryHint = hasExplicitLabel &&
+      final showSecondaryHint =
+          hasExplicitLabel &&
           widget.hint != null &&
           widget.hint!.isNotEmpty &&
           widget.hint != widget.label &&
@@ -821,17 +813,11 @@ class _UITextFieldState extends State<UITextField> {
       final topBorderHeadroom = (floatedFontSize * 0.65).clamp(8.0, 12.0);
 
       Widget innerBox = Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: hPad,
-          vertical: vPad,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
         decoration: _buildDecoration(uiTheme, state),
         child: Row(
           children: [
-            if (prefixSlot != null) ...[
-              prefixSlot,
-              const SizedBox(width: 8),
-            ],
+            if (prefixSlot != null) ...[prefixSlot, const SizedBox(width: 8)],
             Expanded(
               child: Stack(
                 alignment: AlignmentDirectional.centerStart,
@@ -876,16 +862,13 @@ class _UITextFieldState extends State<UITextField> {
               : FontWeight.w400,
           color: isFloated ? labelColor : const Color(0xFF94A3B8),
         ),
-        child: Text(
-          flowingText,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        child: Text(flowingText, maxLines: 1, overflow: TextOverflow.ellipsis),
       );
 
       // Center the floated label vertically right over the top border line
       // of `innerBox` (located at `topBorderHeadroom`).
-      final restingTop = topBorderHeadroom +
+      final restingTop =
+          topBorderHeadroom +
           ((fieldHeight - idleFontSize) / 2).clamp(8.0, 28.0);
       final labelLeft = hPad + (prefixSlot != null ? 24.0 : 0.0);
 
@@ -911,12 +894,14 @@ class _UITextFieldState extends State<UITextField> {
                   translation: isFloated ? const Offset(0, -0.5) : Offset.zero,
                   child: (isFloated && hasBorderLine)
                       ? ColoredBox(
-                    color: const Color(0xFFFFFFFF),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      child: labelTextWidget,
-                    ),
-                  )
+                          color: const Color(0xFFFFFFFF),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 2.0,
+                            ),
+                            child: labelTextWidget,
+                          ),
+                        )
                       : labelTextWidget,
                 ),
               ),
@@ -961,17 +946,11 @@ class _UITextFieldState extends State<UITextField> {
       );
 
       Widget boxContent = Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: hPad,
-          vertical: vPad,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: hPad, vertical: vPad),
         decoration: _buildDecoration(uiTheme, state),
         child: Row(
           children: [
-            if (prefixSlot != null) ...[
-              prefixSlot,
-              const SizedBox(width: 8),
-            ],
+            if (prefixSlot != null) ...[prefixSlot, const SizedBox(width: 8)],
             Expanded(child: inputArea),
             if (trailingSlot is! SizedBox) ...[
               const SizedBox(width: 6),
@@ -985,9 +964,9 @@ class _UITextFieldState extends State<UITextField> {
         boxContent = widget.maxLines == 1
             ? SizedBox(height: configuredHeight, child: boxContent)
             : ConstrainedBox(
-          constraints: BoxConstraints(minHeight: configuredHeight),
-          child: boxContent,
-        );
+                constraints: BoxConstraints(minHeight: configuredHeight),
+                child: boxContent,
+              );
       }
 
       final inputRow = GestureDetector(
@@ -1009,37 +988,35 @@ class _UITextFieldState extends State<UITextField> {
 
     final supportingText = effectiveError != null && effectiveError.isNotEmpty
         ? (widget.errorBuilder != null
-        ? widget.errorBuilder!(context, effectiveError, state)
-        : Text(
-      effectiveError,
-      style: uiTheme
-          .resolveErrorStyle(context)
-          .copyWith(
-        color: widget.preset.errorColor ??
-            uiTheme.resolveError(context),
-      )
-          .merge(widget.preset.errorStyle),
-    ))
+              ? widget.errorBuilder!(context, effectiveError, state)
+              : Text(
+                  effectiveError,
+                  style: uiTheme
+                      .resolveErrorStyle(context)
+                      .copyWith(
+                        color:
+                            widget.preset.errorColor ??
+                            uiTheme.resolveError(context),
+                      )
+                      .merge(widget.preset.errorStyle),
+                ))
         : (widget.helperText != null
-        ? Text(
-      widget.helperText!,
-      style: TextStyle(
-        fontFamily: uiTheme.fontFamily,
-        fontSize: 12,
-        color: const Color(0xFF64748B),
-      ),
-    )
-        : null);
+              ? Text(
+                  widget.helperText!,
+                  style: TextStyle(
+                    fontFamily: uiTheme.fontFamily,
+                    fontSize: 12,
+                    color: const Color(0xFF64748B),
+                  ),
+                )
+              : null);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.label != null && !useFlowingLabel) ...[
-          Text(
-            widget.label!,
-            style: resolvedLabelStyle,
-          ),
+          Text(widget.label!, style: resolvedLabelStyle),
           const SizedBox(height: 6),
         ],
         wrappedField,

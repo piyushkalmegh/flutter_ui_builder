@@ -1,13 +1,11 @@
 import 'package:flutter/widgets.dart';
+
 import 'ui_kit_theme.dart';
 import 'ui_platform_mode.dart';
 import 'ui_theme_config.dart';
 
 class _UIKitInheritedScope extends InheritedWidget {
-  const _UIKitInheritedScope({
-    required this.theme,
-    required super.child,
-  });
+  const _UIKitInheritedScope({required this.theme, required super.child});
 
   final UIKitTheme theme;
 
@@ -52,16 +50,16 @@ class UIScope extends StatelessWidget {
   /// Resolves the nearest [UIKitTheme] from an ancestor [UIScope],
   /// falling back to a default [UIKitTheme] if none is present.
   static UIKitTheme of(BuildContext context) {
-    final scope =
-    context.dependOnInheritedWidgetOfExactType<_UIKitInheritedScope>();
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<_UIKitInheritedScope>();
     return scope?.theme ?? const UIKitTheme();
   }
 
   /// Resolves the nearest [UIKitTheme] without registering a dependency,
   /// or returns `null` if no ancestor [UIScope] exists.
   static UIKitTheme? maybeOf(BuildContext context) {
-    final element =
-    context.getElementForInheritedWidgetOfExactType<_UIKitInheritedScope>();
+    final element = context
+        .getElementForInheritedWidgetOfExactType<_UIKitInheritedScope>();
     final widget = element?.widget;
     return widget is _UIKitInheritedScope ? widget.theme : null;
   }
@@ -70,8 +68,9 @@ class UIScope extends StatelessWidget {
   Widget build(BuildContext context) {
     final parentTheme = of(context);
 
-    final baseTheme =
-    config != null ? UIKitTheme.fromConfig(config!) : parentTheme;
+    final baseTheme = config != null
+        ? UIKitTheme.fromConfig(config!)
+        : parentTheme;
 
     final resolvedTheme = baseTheme.withOverrides(
       platformMode: platformMode,
@@ -87,9 +86,6 @@ class UIScope extends StatelessWidget {
       verticalPadding: verticalPadding,
     );
 
-    return _UIKitInheritedScope(
-      theme: resolvedTheme,
-      child: child,
-    );
+    return _UIKitInheritedScope(theme: resolvedTheme, child: child);
   }
 }

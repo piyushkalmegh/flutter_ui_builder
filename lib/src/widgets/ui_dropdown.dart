@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/ui_kit_theme.dart';
 import '../theme/ui_scope.dart';
+import '../utils/ui_debouncer.dart';
 import 'ui_text_field.dart';
 
 typedef UIDropdownItemLabelBuilder<T> = String Function(T item);
@@ -112,6 +113,8 @@ class UIDropdown<T> extends StatefulWidget {
     this.enabled = true,
     this.searchable = false,
     this.searchHint = 'Search...',
+    this.onSearchDebounced,
+    this.searchDebounceDuration = const Duration(milliseconds: 250),
     this.emptyText = 'No matching options',
     this.filterItems,
     this.selectedBuilder,
@@ -138,6 +141,8 @@ class UIDropdown<T> extends StatefulWidget {
   final UITextFieldPreset preset;
   final bool enabled;
   final bool searchable;
+  final ValueChanged<String>? onSearchDebounced;
+  final Duration searchDebounceDuration;
   final String searchHint;
   final String emptyText;
   final UIDropdownFilterBuilder<T>? filterItems;
@@ -171,6 +176,10 @@ class _UIDropdownState<T> extends State<UIDropdown<T>> {
   double _triggerHeight = 0;
   Offset _triggerOffset = Offset.zero;
 
+  late final UIDebouncer _searchDebouncer = UIDebouncer(
+    duration: widget.searchDebounceDuration,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -194,6 +203,7 @@ class _UIDropdownState<T> extends State<UIDropdown<T>> {
     if (_overlayController.isShowing) {
       _overlayController.hide();
     }
+    _searchDebouncer.dispose();
     _searchController.dispose();
     _triggerFocusNode.dispose();
     _searchFocusNode.dispose();
@@ -611,10 +621,17 @@ class _UIDropdownState<T> extends State<UIDropdown<T>> {
                   selectionColor: uiTheme
                       .resolveFocus(overlayContext)
                       .withValues(alpha: 0.22),
-                  onChanged: (_) {
+                  onChanged: (query) {
                     setState(() {
                       _recomputeFilteredItems();
                     });
+                    if (widget.onSearchDebounced != null) {
+                      _searchDebouncer.run(() {
+                        if (mounted && _isOpen) {
+                          widget.onSearchDebounced?.call(query);
+                        }
+                      }, overrideDuration: widget.searchDebounceDuration);
+                    }
                   },
                 ),
               ),

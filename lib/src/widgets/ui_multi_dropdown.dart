@@ -3,34 +3,35 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/ui_kit_theme.dart';
 import '../theme/ui_scope.dart';
+import '../utils/ui_debouncer.dart';
 import 'ui_text_field.dart';
 
 typedef UIMultiDropdownItemLabelBuilder<T> = String Function(T item);
 
 typedef UIMultiDropdownFilterBuilder<T> = List<T> Function(
-    List<T> items,
-    String query,
-    );
+  List<T> items,
+  String query,
+);
 
 typedef UIMultiDropdownSelectedBuilder<T> = Widget Function(
-    BuildContext context,
-    List<T> values,
-    String displayText,
-    bool isOpen,
-    );
+  BuildContext context,
+  List<T> values,
+  String displayText,
+  bool isOpen,
+);
 
 typedef UIMultiDropdownItemBuilder<T> = Widget Function(
-    BuildContext context,
-    T item,
-    bool isSelected,
-    bool isHighlighted,
-    VoidCallback onToggle,
-    );
+  BuildContext context,
+  T item,
+  bool isSelected,
+  bool isHighlighted,
+  VoidCallback onToggle,
+);
 
 typedef UIMultiDropdownMenuBuilder = Widget Function(
-    BuildContext context,
-    Widget menuContent,
-    );
+  BuildContext context,
+  Widget menuContent,
+);
 
 class _MultiDropdownArrowIcon extends StatelessWidget {
   const _MultiDropdownArrowIcon({
@@ -51,10 +52,7 @@ class _MultiDropdownArrowIcon extends StatelessWidget {
       child: Center(
         child: CustomPaint(
           size: Size(size * 0.55, size * 0.2),
-          painter: _MultiDropdownArrowPainter(
-            isOpen: isOpen,
-            color: color,
-          ),
+          painter: _MultiDropdownArrowPainter(isOpen: isOpen, color: color),
         ),
       ),
     );
@@ -62,10 +60,7 @@ class _MultiDropdownArrowIcon extends StatelessWidget {
 }
 
 class _MultiDropdownArrowPainter extends CustomPainter {
-  const _MultiDropdownArrowPainter({
-    required this.isOpen,
-    required this.color,
-  });
+  const _MultiDropdownArrowPainter({required this.isOpen, required this.color});
 
   final bool isOpen;
   final Color color;
@@ -118,6 +113,8 @@ class UIMultiDropdown<T> extends StatefulWidget {
     this.enabled = true,
     this.searchable = false,
     this.searchHint = 'Search...',
+    this.onSearchDebounced,
+    this.searchDebounceDuration = const Duration(milliseconds: 250),
     this.emptyText = 'No matching options',
     this.showSelectAll = false,
     this.selectAllLabel = 'Select all',
@@ -147,6 +144,8 @@ class UIMultiDropdown<T> extends StatefulWidget {
   final UITextFieldPreset preset;
   final bool enabled;
   final bool searchable;
+  final ValueChanged<String>? onSearchDebounced;
+  final Duration searchDebounceDuration;
   final String searchHint;
   final String emptyText;
   final bool showSelectAll;
@@ -183,6 +182,10 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
   double _triggerHeight = 0;
   Offset _triggerOffset = Offset.zero;
 
+  late final UIDebouncer _searchDebouncer = UIDebouncer(
+    duration: widget.searchDebounceDuration,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -206,6 +209,7 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
     if (_overlayController.isShowing) {
       _overlayController.hide();
     }
+    _searchDebouncer.dispose();
     _searchController.dispose();
     _triggerFocusNode.dispose();
     _searchFocusNode.dispose();
@@ -428,11 +432,11 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
           borderRadius: BorderRadius.circular(radiusValue),
           border: width > 0
               ? Border.all(
-            color: _isOpen
-                ? borderColor
-                : borderColor.withValues(alpha: 0.45),
-            width: width,
-          )
+                  color: _isOpen
+                      ? borderColor
+                      : borderColor.withValues(alpha: 0.45),
+                  width: width,
+                )
               : null,
         );
       case UITextFieldVariant.underlined:
@@ -440,8 +444,8 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
           color: bgColor,
           border: width > 0
               ? Border(
-            bottom: BorderSide(color: borderColor, width: width),
-          )
+                  bottom: BorderSide(color: borderColor, width: width),
+                )
               : null,
         );
       case UITextFieldVariant.minimal:
@@ -459,11 +463,11 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
   }
 
   Widget _buildDefaultSelectedContent(
-      BuildContext context,
-      UIKitTheme uiTheme,
-      String displayText,
-      bool isPlaceholder,
-      ) {
+    BuildContext context,
+    UIKitTheme uiTheme,
+    String displayText,
+    bool isPlaceholder,
+  ) {
     final textStyle = TextStyle(
       fontSize: uiTheme.isCupertino(context) ? 15 : 14,
       color: !widget.enabled
@@ -482,13 +486,13 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
   }
 
   Widget _buildDefaultRow(
-      BuildContext context,
-      UIKitTheme uiTheme,
-      T item,
-      bool isSelected,
-      bool isHighlighted,
-      VoidCallback onToggle,
-      ) {
+    BuildContext context,
+    UIKitTheme uiTheme,
+    T item,
+    bool isSelected,
+    bool isHighlighted,
+    VoidCallback onToggle,
+  ) {
     final primary = uiTheme.resolvePrimary(context);
     final borderColor = uiTheme.resolveBorder(context);
     final rowBg = isHighlighted
@@ -520,13 +524,13 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
               ),
               child: isSelected
                   ? const Text(
-                '✓',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFFFFFFF),
-                ),
-              )
+                      '✓',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFFFFFFF),
+                      ),
+                    )
                   : null,
             ),
             const SizedBox(width: 10),
@@ -562,9 +566,9 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
     final listBodyHeight = _filteredItems.isEmpty
         ? 64.0
         : (_filteredItems.length * widget.itemExtent).clamp(
-      widget.itemExtent,
-      widget.maxMenuHeight,
-    );
+            widget.itemExtent,
+            widget.maxMenuHeight,
+          );
     final totalMenuHeight =
         searchBarHeight + actionBarHeight + listBodyHeight + 8.0;
 
@@ -573,8 +577,9 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
     final spaceAbove = _triggerOffset.dy - widget.overlayGap;
     final flipUpward = spaceBelow < totalMenuHeight && spaceAbove > spaceBelow;
 
-    final followerAnchor =
-    flipUpward ? Alignment.bottomLeft : Alignment.topLeft;
+    final followerAnchor = flipUpward
+        ? Alignment.bottomLeft
+        : Alignment.topLeft;
     final targetAnchor = flipUpward ? Alignment.topLeft : Alignment.bottomLeft;
     final offsetY = flipUpward ? -widget.overlayGap : widget.overlayGap;
 
@@ -586,50 +591,50 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
 
     final listContent = _filteredItems.isEmpty
         ? (widget.emptyBuilder?.call(overlayContext) ??
-        SizedBox(
-          height: 64,
-          child: Center(
-            child: Text(
-              widget.emptyText,
-              style: const TextStyle(
-                fontSize: 13,
-                color: Color(0xFF64748B),
-              ),
-            ),
-          ),
-        ))
+              SizedBox(
+                height: 64,
+                child: Center(
+                  child: Text(
+                    widget.emptyText,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                ),
+              ))
         : ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: widget.maxMenuHeight),
-      child: ListView.builder(
-        padding: EdgeInsets.zero,
-        shrinkWrap: true,
-        itemCount: _filteredItems.length,
-        itemBuilder: (context, index) {
-          final item = _filteredItems[index];
-          final isSelected = _isSelected(item);
-          final isHighlighted = index == _highlightedIndex;
-          void onToggle() => _toggleItem(item);
+            constraints: BoxConstraints(maxHeight: widget.maxMenuHeight),
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              itemCount: _filteredItems.length,
+              itemBuilder: (context, index) {
+                final item = _filteredItems[index];
+                final isSelected = _isSelected(item);
+                final isHighlighted = index == _highlightedIndex;
+                void onToggle() => _toggleItem(item);
 
-          if (widget.itemBuilder != null) {
-            return widget.itemBuilder!(
-              context,
-              item,
-              isSelected,
-              isHighlighted,
-              onToggle,
-            );
-          }
-          return _buildDefaultRow(
-            context,
-            uiTheme,
-            item,
-            isSelected,
-            isHighlighted,
-            onToggle,
+                if (widget.itemBuilder != null) {
+                  return widget.itemBuilder!(
+                    context,
+                    item,
+                    isSelected,
+                    isHighlighted,
+                    onToggle,
+                  );
+                }
+                return _buildDefaultRow(
+                  context,
+                  uiTheme,
+                  item,
+                  isSelected,
+                  isHighlighted,
+                  onToggle,
+                );
+              },
+            ),
           );
-        },
-      ),
-    );
 
     final menuShell = Container(
       width: effectiveWidth,
@@ -668,10 +673,17 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
                   selectionColor: uiTheme
                       .resolveFocus(overlayContext)
                       .withValues(alpha: 0.22),
-                  onChanged: (_) {
+                  onChanged: (query) {
                     setState(() {
                       _recomputeFilteredItems();
                     });
+                    if (widget.onSearchDebounced != null) {
+                      _searchDebouncer.run(() {
+                        if (mounted && _isOpen) {
+                          widget.onSearchDebounced?.call(query);
+                        }
+                      }, overrideDuration: widget.searchDebounceDuration);
+                    }
                   },
                 ),
               ),
@@ -757,11 +769,11 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
     final selectedWidget = widget.selectedBuilder != null
         ? widget.selectedBuilder!(context, widget.values, displayText, _isOpen)
         : _buildDefaultSelectedContent(
-      context,
-      uiTheme,
-      displayText,
-      !hasValues,
-    );
+            context,
+            uiTheme,
+            displayText,
+            !hasValues,
+          );
 
     final prefixWidget = widget.prefixBuilder?.call(context);
 
@@ -814,23 +826,23 @@ class _UIMultiDropdownState<T> extends State<UIMultiDropdown<T>> {
 
     final supportingWidget = hasError
         ? Text(
-      widget.errorText!,
-      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)
-          .copyWith(
-        color:
-        widget.preset.errorColor ?? uiTheme.resolveError(context),
-      )
-          .merge(widget.preset.errorStyle),
-    )
+            widget.errorText!,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)
+                .copyWith(
+                  color:
+                      widget.preset.errorColor ?? uiTheme.resolveError(context),
+                )
+                .merge(widget.preset.errorStyle),
+          )
         : (widget.helperText != null
-        ? Text(
-      widget.helperText!,
-      style: const TextStyle(
-        fontSize: 12,
-        color: Color(0xFF64748B),
-      ),
-    )
-        : null);
+              ? Text(
+                  widget.helperText!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF64748B),
+                  ),
+                )
+              : null);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
