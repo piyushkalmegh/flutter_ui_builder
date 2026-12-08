@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_ui_builder/flutter_ui_builder.dart';
+import 'package:flutter_ui_forms/flutter_ui_forms.dart';
 
 void main() {
   runApp(const FlutterUIBuilderExampleApp());

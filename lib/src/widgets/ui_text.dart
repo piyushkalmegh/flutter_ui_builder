@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_ui_builder/flutter_ui_builder.dart';
+
+import '../theme/ui_kit_theme.dart';
+import '../theme/ui_scope.dart';
 
 /// Semantic text roles supported by [UIText].
 enum UITextVariant { display, title, body, caption }

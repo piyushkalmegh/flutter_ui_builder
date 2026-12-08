@@ -1,4 +1,4 @@
-# flutter_ui_builder
+# flutter_ui_forms
 
 A highly customizable Flutter UI component library designed to simplify UI development with minimal boilerplate. Build beautiful, reusable form fields and UI components with flexible styling, theming, and configuration options.
 
@@ -27,17 +27,17 @@ Designed for teams that want full control over design tokens, predictable form e
 ---
 ## Installation
 
-Add `flutter_ui_builder` to your `pubspec.yaml`:
+Add `flutter_ui_forms` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter_ui_builder: ^0.0.1
+  flutter_ui_forms: ^0.0.1
 ```
 
 Import the package:
 
 ```dart
-import 'package:flutter_ui_builder/flutter_ui_builder.dart';
+import 'package:flutter_ui_forms/flutter_ui_forms.dart';
 ```
 
 ---
@@ -47,7 +47,7 @@ Wrap your widget subtree with `UIScope`, `Directionality`, and `Overlay` (requir
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:flutter_ui_builder/flutter_ui_builder.dart';
+import 'package:flutter_ui_forms/flutter_ui_forms.dart';
 
 void main() {
   runApp(
