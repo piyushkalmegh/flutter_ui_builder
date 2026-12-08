@@ -1,9 +1,9 @@
-name: flutter_ui_builder
+name: flutter_ui_forms
 description: "A highly customizable Flutter UI component library designed to simplify UI development with minimal boilerplate. Build beautiful, reusable form fields and UI components with flexible styling, theming, and configuration options."
 version: 0.0.1
-homepage: https://github.com/piyushkalmegh/flutter_ui_builder
-repository: https://github.com/piyushkalmegh/flutter_ui_builder
-issue_tracker: https://github.com/piyushkalmegh/flutter_ui_builder/issues
+homepage: https://github.com/piyushkalmegh/flutter_ui_forms
+repository: https://github.com/piyushkalmegh/flutter_ui_forms
+issue_tracker: https://github.com/piyushkalmegh/flutter_ui_forms/issues
 
 environment:
   sdk: ^3.13.7

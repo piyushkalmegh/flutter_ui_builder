@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Controls how `flutter_ui_builder` resolves platform-specific defaults.
+/// Controls how `flutter_ui_forms` resolves platform-specific defaults.
 enum UIPlatformMode {
   /// Automatically uses Cupertino conventions on iOS/macOS and Material
   /// conventions elsewhere.
