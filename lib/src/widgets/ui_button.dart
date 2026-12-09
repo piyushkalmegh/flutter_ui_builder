@@ -4,11 +4,15 @@ import 'package:flutter/widgets.dart';
 import '../theme/ui_kit_theme.dart';
 import '../theme/ui_scope.dart';
 
+/// Enum to style the button
 enum UIButtonVariant { filled, outlined, ghost, soft }
 
+/// Enum to set the button size
 enum UIButtonSize { small, medium, large }
 
+/// Class to set the style preset
 class UIButtonStylePreset {
+  /// Constructor to initialize the values
   const UIButtonStylePreset({
     this.backgroundColor,
     this.foregroundColor,
@@ -21,6 +25,7 @@ class UIButtonStylePreset {
     this.textStyle,
   });
 
+  /// Variable initialization
   final Color? backgroundColor;
   final Color? foregroundColor;
   final Color? borderColor;
@@ -32,6 +37,7 @@ class UIButtonStylePreset {
   final TextStyle? textStyle;
 }
 
+/// Class to set the spinner
 class _ButtonSpinner extends StatefulWidget {
   const _ButtonSpinner({required this.color, this.size = 16.0});
 
@@ -42,6 +48,7 @@ class _ButtonSpinner extends StatefulWidget {
   State<_ButtonSpinner> createState() => _ButtonSpinnerState();
 }
 
+/// Spinner state
 class _ButtonSpinnerState extends State<_ButtonSpinner>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
@@ -104,6 +111,7 @@ class _ButtonSpinnerPainter extends CustomPainter {
 /// Lays out action buttons horizontally with consistent spacing and optional
 /// equal-width expansion inside a row without manual [Expanded] boilerplate.
 class UIButtonRow extends StatelessWidget {
+  /// Constructor to initialize the values
   const UIButtonRow({
     super.key,
     required this.children,
@@ -114,6 +122,7 @@ class UIButtonRow extends StatelessWidget {
     this.mainAxisSize = MainAxisSize.max,
   });
 
+  /// Variable initialization
   final List<Widget> children;
   final double spacing;
   final bool equalWidth;
@@ -144,6 +153,7 @@ class UIButtonRow extends StatelessWidget {
 /// Action button primitive using [OverlayPortal]-free widgets, [UIScope],
 /// and [UIKitTheme] without Material or Cupertino dependencies.
 class UIButton extends StatefulWidget {
+  /// Constructor to initialize the values
   const UIButton({
     super.key,
     required this.label,
@@ -162,6 +172,7 @@ class UIButton extends StatefulWidget {
     this.expand = false,
   });
 
+  /// Variable initialization
   final String label;
   final VoidCallback? onPressed;
   final UIButtonVariant variant;

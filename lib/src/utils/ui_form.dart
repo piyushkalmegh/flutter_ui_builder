@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 /// Lightweight form state controller that manages freezing, async loading,
 /// and per-field or form-level validation errors without Material/Cupertino.
 class UIFormController extends ChangeNotifier {
+  /// Constructor to initialize the form controller
   UIFormController({
     Map<String, String?> initialErrors = const {},
     bool initialFrozen = false,
@@ -21,38 +22,49 @@ class UIFormController extends ChangeNotifier {
   String? _formMessage;
   bool _isFormError = false;
 
+  /// Getter to get the value that the form is frozen or not
   bool get isFrozen => _isFrozen;
 
+  /// Getter to get the value that the form is in submitting mode
   bool get isSubmitting => _isSubmitting;
 
   /// True only when the form is neither frozen nor currently submitting.
   bool get isInteractive => !_isFrozen && !_isSubmitting;
 
+  /// Getter to get the value that the form has any errors
   bool get hasErrors =>
       _errors.isNotEmpty || (_isFormError && _formMessage != null);
 
+  /// Getter to get the value of message
   String? get formMessage => _formMessage;
 
+  /// Getter to get the value that the form has any errors
   bool get isFormError => _isFormError;
 
+  /// Getter to get the value that the form has any errors
   Map<String, String?> get errors => Map<String, String?>.unmodifiable(_errors);
 
+  /// Returns the current validation error message for [fieldKey], if any.
   String? errorOf(String fieldKey) => _errors[fieldKey];
 
+  /// To set the complete form is frozen
   void setFrozen(bool frozen) {
     if (_isFrozen == frozen) return;
     _isFrozen = frozen;
     notifyListeners();
   }
 
+  /// Change the value of form frozen
   void toggleFrozen() => setFrozen(!_isFrozen);
 
+  /// To set that form is submitting
   void setSubmitting(bool submitting) {
     if (_isSubmitting == submitting) return;
     _isSubmitting = submitting;
     notifyListeners();
   }
 
+  /// To set the error for the form components
   void setError(String fieldKey, String? message) {
     final next = (message == null || message.isEmpty) ? null : message;
     final prev = _errors[fieldKey];
@@ -66,8 +78,10 @@ class UIFormController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Clears any validation error stored for [fieldKey].
   void clearError(String fieldKey) => setError(fieldKey, null);
 
+  /// To set the multiple errors for the form components
   void setErrors(Map<String, String?> errors, {String? formError}) {
     _errors
       ..clear()
@@ -83,6 +97,7 @@ class UIFormController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Toggles manual form freeze state while not actively submitting.
   void clearAllErrors() {
     final hadFieldErrors = _errors.isNotEmpty;
     final hadFormMsg = _formMessage != null;
@@ -93,6 +108,7 @@ class UIFormController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// This sets the messages if have any errors on the screen
   void setFormMessage(String? message, {bool isError = false}) {
     final normalized = (message == null || message.isEmpty) ? null : message;
     if (_formMessage == normalized && _isFormError == isError) return;
@@ -170,18 +186,21 @@ class UIFormController extends ChangeNotifier {
 /// Scope + reactive wrapper that rebuilds form children whenever [controller]
 /// changes and exposes [UIForm.of(context)] for nested controls.
 class UIForm extends InheritedNotifier<UIFormController> {
+  /// Constructor to initialize the form
   const UIForm({
     super.key,
     required UIFormController controller,
     required super.child,
   }) : super(notifier: controller);
 
+  /// Use this to set context of Form for that screen
   static UIFormController of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<UIForm>();
     assert(scope != null, 'No UIForm found in widget tree.');
     return scope!.notifier!;
   }
 
+  /// Use this to set context of Form for that screen in case of not surety
   static UIFormController? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<UIForm>()?.notifier;
   }

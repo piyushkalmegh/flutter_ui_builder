@@ -5,9 +5,12 @@ import '../utils/ui_field_label.dart';
 import '../utils/ui_item_adapter.dart';
 import 'ui_checkbox.dart';
 
+/// Enum to set layout orientation
 enum UICheckboxGroupLayout { vertical, horizontal, wrap }
 
+/// Class to set the style preset
 class UICheckboxGroupStylePreset {
+  /// Constructor to initialize the values
   const UICheckboxGroupStylePreset({
     this.itemSpacing = 10.0,
     this.runSpacing = 10.0,
@@ -19,6 +22,7 @@ class UICheckboxGroupStylePreset {
     this.checkboxPreset = const UICheckboxStylePreset(),
   });
 
+  /// Variable initialization
   final double itemSpacing;
   final double runSpacing;
   final double labelSpacing;
@@ -33,6 +37,7 @@ class UICheckboxGroupStylePreset {
 /// [UICheckbox], and optional [UIItemAdapter<T, V>] projection between API
 /// models, display labels, and server values.
 class UICheckboxGroup<T> extends StatelessWidget {
+  /// Constructor to initialize the values
   const UICheckboxGroup({
     super.key,
     required this.items,
@@ -124,6 +129,7 @@ class UICheckboxGroup<T> extends StatelessWidget {
     );
   }
 
+  /// Variable initialization
   final List<T> items;
   final List<T> values;
   final String Function(T item) itemLabel;

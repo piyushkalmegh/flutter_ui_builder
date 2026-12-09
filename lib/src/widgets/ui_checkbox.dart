@@ -5,9 +5,12 @@ import '../theme/ui_kit_theme.dart';
 import '../theme/ui_scope.dart';
 import '../utils/ui_field_label.dart';
 
+/// Enum to set label position
 enum UICheckboxLabelPosition { leading, trailing }
 
+/// Class to set the style preset
 class UICheckboxStylePreset {
+  /// Constructor to initialize the values
   const UICheckboxStylePreset({
     this.activeColor,
     this.checkColor,
@@ -23,6 +26,7 @@ class UICheckboxStylePreset {
     this.sectionLabelStyle,
   });
 
+  /// Variable initialization
   final Color? activeColor;
   final Color? checkColor;
   final Color? borderColor;
@@ -155,6 +159,7 @@ class _UICheckboxGlyphPainter extends CustomPainter {
 /// Selection checkbox primitive using [UIScope], [UIKitTheme], and [UIFieldLabel]
 /// without Material or Cupertino dependencies.
 class UICheckbox extends StatefulWidget {
+  /// Constructor to initialize the values
   const UICheckbox({
     super.key,
     required this.value,
@@ -173,6 +178,7 @@ class UICheckbox extends StatefulWidget {
     this.autofocus = false,
   });
 
+  /// Variable initialization
   final bool? value;
   final ValueChanged<bool?>? onChanged;
   final String? sectionLabel;

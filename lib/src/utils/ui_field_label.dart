@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/ui_scope.dart';
 
+/// This is a common class for labels used in all other components
 class UIFieldLabel extends StatelessWidget {
+  /// Constructor to initialize the values
   const UIFieldLabel({
     super.key,
     this.text,
@@ -13,6 +15,7 @@ class UIFieldLabel extends StatelessWidget {
     this.style,
   });
 
+  /// Variable initialization
   final String? text;
   final WidgetBuilder? builder;
   final bool required;
